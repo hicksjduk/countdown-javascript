@@ -1,4 +1,3 @@
-const { match } = require("assert")
 const winston = require("winston")
 winston.add(new winston.transports.Console())
 const log = message => winston.log('info', message)
