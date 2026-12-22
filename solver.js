@@ -120,15 +120,39 @@ function number(num) {
     }
 }
 
-function operator(symbol, evaluator, priority, commutative) {
-    return { symbol, evaluator, priority, commutative }
-}
-
 const Operator = {
-    ADD: operator("+", (a, b) => a + b, Priority.LOW, true),
-    SUBTRACT: operator("-", (a, b) => a - b, Priority.LOW, false),
-    MULTIPLY: operator("*", (a, b) => a * b, Priority.HIGH, true),
-    DIVIDE: operator("/", (a, b) => a / b, Priority.HIGH, false)
+    ADD: {
+        symbol: "+", 
+        evaluator: (a, b) => a + b, 
+        priority: Priority.LOW, 
+        commutative: true,
+        leftOperandValid: lv => true,
+        operandsValid: (lv, rv) => true
+    },
+    SUBTRACT: {
+        symbol: "-", 
+        evaluator: (a, b) => a - b, 
+        priority: Priority.LOW, 
+        commutative: false,
+        leftOperandValid: lv => lv >= 3,
+        operandsValid: (lv, rv) => lv > rv && lv != rv * 2
+    },
+    MULTIPLY: {
+        symbol: "*", 
+        evaluator: (a, b) => a * b, 
+        priority: Priority.HIGH, 
+        commutative: true,
+        leftOperandValid: lv => lv != 1,
+        operandsValid: (lv, rv) => rv != 1
+    },
+    DIVIDE: {
+        symbol: "/", 
+        evaluator: (a, b) => a / b, 
+        priority: Priority.HIGH, 
+        commutative: false,
+        leftOperandValid: lv => lv != 1,
+        operandsValid: (lv, rv) => rv != 1 && lv % rv == 0 && lv != rv ^ 2
+    }
 }
 
 function expression(leftOperand, operator, rightOperand) {
@@ -160,21 +184,19 @@ function parenthesiseRight(operator, rightOperand) {
     (rightOperand.priority == operator.priority && !operator.commutative)
 }
 
-const combinerCreators = [
-    a => b => expression(a, Operator.ADD, b),
-    a => a.value < 3 ? null :
-        b => a.value <= b.value || a.value == b.value * 2 ? null :
-            expression(a, Operator.SUBTRACT, b),
-    a => a.value == 1 ? null :
-        b => b.value == 1 ? null :
-            expression(a, Operator.MULTIPLY, b),
-    a => a.value == 1 ? null :
-        b => b.value == 1 || a.value % b.value || a.value == b.value ** 2 ? null :
-            expression(a, Operator.DIVIDE, b)
-]
+function combinersUsing(leftOperand) {
+    return Object.values(Operator)
+        .filter(o => o.leftOperandValid(leftOperand.value))
+        .map(o => combiner(o, leftOperand))
+}
 
-function combinersUsing(expr) {
-    return combinerCreators.map(cc => cc(expr)).filter(x => x)
+function combiner(op, leftOperand) {
+    return rightOperand => {
+        if (op.operandsValid(leftOperand.value, rightOperand.value))
+            return expression(leftOperand, op, rightOperand)
+        return null
+    }
+
 }
 
 module.exports = solve
