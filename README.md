@@ -34,18 +34,20 @@ For example: `npm run solve 502 3 2 50 2 1 4` or `node index.js 3`
 
 The argument list must conform to the following rules, otherwise an error message is issued
 and the solver is not run:
-* The number of arguments must be either 1 or 7.
+* The number of arguments must be at least 1.
 * All arguments must be numbers.
 * If the number of arguments is 1, this denotes that the source numbers and target should be chosen
 randomly. The argument specified must be in the range 0 to 4 inclusive, and specifies the number of 
 large source numbers (greater than 10) to be chosen; the remainder are chosen from among the small
 numbers.
-* If the number of arguments is 7, this denotes that the first argument is the target number, and the
+* If the number of arguments is more than 1, this denotes that the first argument is the target number, and the
 other arguments the source numbers, to be used. Each number must be in the valid range for that type
 of number, and the number of occurrences of each source number must also be valid.
+Note that there is no requirement for the number of source numbers to be 6, as it is in
+the TV game and the randomly-generated game.
 
-If the argument list is valid, the solver is run with the specified numbers (if there are 7 arguments)
-or randomly-generated numbers (if there is 1).
+If the argument list is valid, the solver is run with the specified numbers (if there are more than one arguments)
+or randomly-generated numbers (if there is one).
 
 ## Testing
 

@@ -2,11 +2,10 @@ const solve = require("./solver")
 
 try {
     const args = validate(process.argv.slice(2).map(v => v * 1))
-    if (args.length == 7) {
-        solve(...args)
-    } else {
+    if (args.length == 1)
         solve(...selectRandomNumbers(args[0]))
-    }
+    else
+        solve(...args)
 } catch (e) {
     console.log(e.message)
     process.exit(1)
@@ -15,9 +14,8 @@ try {
 function validate(args) {
     if (args.findIndex(n => isNaN(n)) != -1)
         throw new Error("All arguments must be numbers")
-    if (args.length != 1 && args.length != 7)
-        throw new Error("Must specify either one number (the number of large numbers to select) " +
-                        "or seven numbers, of which the first is the target")
+    if (!args)
+        throw new Error("Must specify at least one argument")
     if (args.length == 1) {
         if (args[0] < 0 || args[0] > 4)
             throw new Error("Number of large numbers must be in the range 0 to 4 inclusive")
