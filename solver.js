@@ -77,11 +77,9 @@ function* expressions(permutation) {
             for (const leftOperand of expressions(permutation.slice(0, i))) {
                 const combiners = combinersUsing(leftOperand)
                 for (const rightOperand of expressions(permutation.slice(i)))
-                    for (const combine of combiners) {
-                        const expr = combine(rightOperand)
-                        if (expr)
-                            yield expr
-                    }
+                    for (const combine of 
+                            combiners.filter(c => c.rightOperandValid(rightOperand)))
+                        yield combine(rightOperand)
             }
     }
 }
@@ -190,12 +188,12 @@ function combinersUsing(leftOperand) {
 }
 
 function combiner(op, leftOperand) {
-    return rightOperand => {
-        if (op.operandsValid(leftOperand.value, rightOperand.value))
-            return expression(leftOperand, op, rightOperand)
-        return null
+    const answer = rightOperand => {
+        return expression(leftOperand, op, rightOperand)
     }
-
+    answer.rightOperandValid = rightOperand => 
+        op.operandsValid(leftOperand.value, rightOperand.value)
+    return answer
 }
 
 module.exports = solve
