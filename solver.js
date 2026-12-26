@@ -24,9 +24,8 @@ function solver(target, numbers) {
             for (const expr of expressions(permutation)) {
                 if (!differenceInRange(expr))
                     continue
-                if (answer) 
-                    if (better(answer, expr) === answer)
-                        continue
+                if (answer && better(answer, expr) === answer)
+                    continue
                 log(`${expr.string()} = ${expr.value}`)
                 answer = expr
             }
@@ -42,19 +41,20 @@ function doTimed(func) {
 }
 
 function* permute(arr) {
-    if (arr.length == 1)
-        yield arr
-    else if (arr.length) {
-        const used = usedChecker(e => e.value)
-        for (let i = 0; i < arr.length; i++) {
-            const value = arr[i]
-            if (!used(value)) {
-                yield [value]
-                const others = [...arr.slice(0, i), ...arr.slice(i + 1)]
-                for (const perm of permute(others))
-                    yield [value, ...perm]
-            }
-        }
+    if (arr.length <= 1) {
+        if (arr)
+            yield arr
+        return
+    }
+    const used = usedChecker(e => e.value)
+    for (let i = 0; i < arr.length; i++) {
+        const value = arr[i]
+        if (used(value))
+            continue
+        yield [value]
+        const others = [...arr.slice(0, i), ...arr.slice(i + 1)]
+        for (const perm of permute(others))
+            yield [value, ...perm]
     }
 }
 
@@ -70,18 +70,19 @@ function usedChecker(idGenerator) {
 }
 
 function* expressions(permutation) {
-    if (permutation.length == 1) 
-        yield permutation[0]
-    else if (permutation.length) {
-        for (let i = 1; i < permutation.length; i++)
-            for (const leftOperand of expressions(permutation.slice(0, i))) {
-                const combiners = combinersUsing(leftOperand)
-                for (const rightOperand of expressions(permutation.slice(i)))
-                    for (const combine of 
-                            combiners.filter(c => c.rightOperandValid(rightOperand)))
-                        yield combine(rightOperand)
-            }
+    if (permutation.length <= 1) {
+        if (permutation)
+            yield permutation[0]
+        return
     }
+    for (let i = 1; i < permutation.length; i++)
+        for (const leftOperand of expressions(permutation.slice(0, i))) {
+            const combiners = combinersUsing(leftOperand)
+            for (const rightOperand of expressions(permutation.slice(i)))
+                for (const combine of 
+                        combiners.filter(c => c.rightOperandValid(rightOperand)))
+                    yield combine(rightOperand)
+        }
 }
 
 function differenceFromTarget(target) {
